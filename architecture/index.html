@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Architecture — Gorget</title>
-  <meta name="description" content="Gorget's 3-stage pipeline: intent + queued Safe transaction → forked Rust simulation → single-use on-chain guard approval. Full rule table and exploit replay log.">
+  <meta name="description" content="Gorget's 3-stage pipeline: queued Safe transaction (+ optional intent) → in-process Rust (revm) simulation → single-use on-chain guard approval. Full rule table and exploit replay log.">
   <meta name="theme-color" content="#161821">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,8 +38,8 @@
         <div class="pipeline">
           <article class="stage glass reveal">
             <span class="k">Stage 01</span>
-            <h3>Intent + Queued Safe Tx</h3>
-            <p>What your team approved (recipient, token, amount) next to the Safe transaction actually waiting in the queue.</p>
+            <h3>Queued Safe Tx + Optional Intent</h3>
+            <p>The Safe transaction actually waiting in the queue. Optionally, the payments your team expects (recipient, token, amount), matched exactly by R13—built and tested, not yet enabled in the public demo.</p>
             <ul>
               <li>Decoded <code>to · value · data · operation</code></li>
               <li>Gas &amp; refund fields must be zero</li>
@@ -51,10 +51,11 @@
           <div class="connector" aria-hidden="true"><svg viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 8h36M30 2l6 6-6 6"/></svg></div>
           <article class="stage glass reveal">
             <span class="k">Stage 02</span>
-            <h3>Forked Rust Simulation</h3>
-            <p>The Rust engine executes the transaction on a private Anvil fork with the Safe's real settings—nothing overridden, then reverted.</p>
+            <h3>In-Process Rust Simulation</h3>
+            <p>The Rust engine runs the transaction in its own EVM (revm) on a throwaway copy of the latest chain state, with the Safe's real settings—nothing overridden, nothing kept.</p>
             <ul>
-              <li>snapshot → execTransaction → revert</li>
+              <li>In-process EVM (revm), no fork node</li>
+              <li>Public demo: state read straight from Base Sepolia</li>
               <li>Call trace: every ETH &amp; token movement</li>
               <li>Storage diff: every slot that changed</li>
               <li>Settings read from storage, not getters</li>
@@ -84,7 +85,7 @@
         <hr class="hairline" style="margin-bottom:clamp(72px,9vw,112px)">
         <span class="tag">Policy</span>
         <h2 id="rules-title" style="margin-top:18px">The complete rule table</h2>
-        <p class="lede">Deterministic rules, evaluated together on every transaction. All must pass; every failing reason is reported. Rules marked <span class="status st-tracker">Watch</span> also run on mainnet in the public Incident Tracker because they need no owner settings.</p>
+        <p class="lede">Deterministic rules, evaluated together on every transaction. All must pass; every failing reason is reported. Rules marked <span class="status st-tracker">Watch</span> also run on mainnet in the public Incident Tracker because they need no owner settings. Rules marked <span class="status st-reserved">Built</span> are in the Gorget server and tested, but not yet enabled in the public demo.</p>
 
         <div class="table-wrap glass reveal">
           <table class="data">
@@ -103,8 +104,8 @@
               <tr><td class="id">R10</td><td>No token approval from the Safe to a spender that isn't allowlisted</td><td class="src"><code>Approval</code> / <code>ApprovalForAll</code> logs</td><td><span class="status st-live">Enforced</span> <span class="status st-tracker">Watch</span></td></tr>
               <tr><td class="id">R11</td><td>Nothing may target GorgetGuard or change its storage (no hidden "remove guard" timers)</td><td class="src">Decoded fields + storage diff</td><td><span class="status st-live">Enforced</span></td></tr>
               <tr><td class="id">R12</td><td>ETH may leave only as the transaction's own top-level value in a plain call (public-demo policy)</td><td class="src">Decoded fields</td><td><span class="status st-live">Enforced</span></td></tr>
-              <tr><td class="id">R13</td><td class="note">Reserved for the next rule.</td><td class="src">—</td><td><span class="status st-reserved">Reserved</span></td></tr>
-              <tr><td class="id">R14</td><td>No unlimited approvals: an allowance larger than the token's total supply (or unreadable supply) counts as unlimited</td><td class="src">Approval logs + <code>totalSupply()</code></td><td><span class="status st-tracker">Watch</span> <span class="note">server next</span></td></tr>
+              <tr><td class="id">R13</td><td>Expected-payment matching: with <code>requireIntent</code> on, value may leave the Safe only if its simulated outflows exactly equal one open intent (recipient, token, amount—nothing extra, nothing missing). The intent is then used up</td><td class="src">Intents posted by the treasury + simulation</td><td><span class="status st-reserved">Built</span> <span class="note">tested, not yet enabled in the public demo</span></td></tr>
+              <tr><td class="id">R14</td><td>No unlimited approvals, even to an allowed spender (ApprovalForAll and Permit2 included); an optional USD cap blocks large allowances too. The tracker counts an allowance above the token's total supply (or unreadable supply) as unlimited</td><td class="src">Approval logs + <code>totalSupply()</code></td><td><span class="status st-reserved">Built</span> <span class="status st-tracker">Watch</span> <span class="note">not yet in the public demo</span></td></tr>
             </tbody>
           </table>
         </div>
