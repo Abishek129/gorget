@@ -26,7 +26,10 @@
   const header = `
   <header class="site-header">
     <div class="container header-inner">
-      <button class="menu-trigger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer" data-drawer-open>${ICON.menu}</button>
+      <div class="header-left">
+        <button class="menu-trigger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer" data-drawer-open>${ICON.menu}</button>
+        <a class="brand" href="/"${path === "/" ? ' aria-current="page"' : ""}><img src="/img/logo.png" width="516" height="159" alt="Gorget home"></a>
+      </div>
       <nav aria-label="Primary">
         <ul class="nav-links">
           ${NAV.map((n) => `<li><a href="${n.href}"${n.ext ? ' target="_blank" rel="noopener"' : ""}${n.match && here(n.match) ? ' aria-current="page"' : ""}>${n.label}</a></li>`).join("")}
@@ -54,7 +57,7 @@
   <footer class="site-footer">
     <div class="container">
       <div class="footer-top">
-        <span class="footer-brand">GORGET</span>
+        <a class="footer-brand" href="/"><img src="/img/logo.png" width="516" height="159" alt="Gorget home"></a>
         <ul class="footer-links">
           <li><a href="/#scanner">Live Scanner</a></li>
           <li><a href="/architecture/">Architecture</a></li>
