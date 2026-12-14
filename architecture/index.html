@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Architecture — Gorget</title>
+  <meta name="description" content="Gorget's 3-stage pipeline: intent + queued Safe transaction → forked Rust simulation → single-use on-chain guard approval. Full rule table and exploit replay log.">
+  <meta name="theme-color" content="#161821">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  <script src="/js/config.js"></script>
+  <script src="/js/site.js" defer></script>
+</head>
+<body>
+  <a class="sr-only" href="#main">Skip to content</a>
+  <div data-include="header" style="height:64px;background:#161821"></div>
+
+  <main id="main">
+    <section class="page-hero s-dark">
+      <div class="container">
+        <span class="tag">Architecture · Technical deep-dive</span>
+        <h1>Three stages. Every rule. One single-use approval.</h1>
+        <p class="sub">Gorget never trusts what a wallet screen says a transaction does. It executes the real transaction on a private fork, checks the result against hard rules, and only then lets the on-chain guard accept that exact transaction—once.</p>
+      </div>
+    </section>
+    <hr class="hairline">
+
+    <!-- Pipeline -->
+    <section class="page-section s-light" aria-labelledby="pipe-title">
+      <div class="container">
+        <span class="tag">The pipeline</span>
+        <h2 id="pipe-title" style="margin-top:18px">From queued transaction to on-chain decision</h2>
+        <p class="lede">Every check runs before a single signature can move money. If any step errors, times out, or can't read a value, the answer is <strong>block</strong>.</p>
+
+        <div class="pipeline">
+          <article class="stage glass reveal">
+            <span class="k">Stage 01</span>
+            <h3>Intent + Queued Safe Tx</h3>
+            <p>What your team approved (recipient, token, amount) next to the Safe transaction actually waiting in the queue.</p>
+            <ul>
+              <li>Decoded <code>to · value · data · operation</code></li>
+              <li>Gas &amp; refund fields must be zero</li>
+              <li>Nonce checked against the real chain</li>
+              <li>safeTxHash computed independently</li>
+            </ul>
+            <p class="out mono" style="font-size:12px;color:#8F7016">→ candidate transaction</p>
+          </article>
+          <div class="connector" aria-hidden="true"><svg viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 8h36M30 2l6 6-6 6"/></svg></div>
+          <article class="stage glass reveal">
+            <span class="k">Stage 02</span>
+            <h3>Forked Rust Simulation</h3>
+            <p>The Rust engine executes the transaction on a private Anvil fork with the Safe's real settings—nothing overridden, then reverted.</p>
+            <ul>
+              <li>snapshot → execTransaction → revert</li>
+              <li>Call trace: every ETH &amp; token movement</li>
+              <li>Storage diff: every slot that changed</li>
+              <li>Settings read from storage, not getters</li>
+            </ul>
+            <p class="out mono" style="font-size:12px;color:#8F7016">→ all rules evaluated, every failure returned</p>
+          </article>
+          <div class="connector" aria-hidden="true"><svg viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 8h36M30 2l6 6-6 6"/></svg></div>
+          <article class="stage glass is-active reveal">
+            <span class="k">Stage 03</span>
+            <h3>Single-Use On-Chain Guard Approval</h3>
+            <p>Only when every rule passes does Gorget approve that exact safeTxHash on GorgetGuard—for one use, for a short window.</p>
+            <ul>
+              <li><code>approve(hash, expiry ≤ maxTtl)</code></li>
+              <li>Guard recomputes the hash at execution</li>
+              <li>Approval deleted the moment it's used</li>
+              <li>Missing or expired → transaction reverts</li>
+            </ul>
+            <p class="out mono" style="font-size:12px;color:#8F7016">→ executes, or reverts. Fail closed.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rule table -->
+    <section class="page-section s-light" id="rules" aria-labelledby="rules-title" style="padding-top:0">
+      <div class="container">
+        <hr class="hairline" style="margin-bottom:clamp(72px,9vw,112px)">
+        <span class="tag">Policy</span>
+        <h2 id="rules-title" style="margin-top:18px">The complete rule table</h2>
+        <p class="lede">Deterministic rules, evaluated together on every transaction. All must pass; every failing reason is reported. Rules marked <span class="status st-tracker">Watch</span> also run on mainnet in the public Incident Tracker because they need no owner settings.</p>
+
+        <div class="table-wrap glass reveal">
+          <table class="data">
+            <thead><tr><th>ID</th><th>Rule</th><th>Source of truth</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="id">R0</td><td>Clean gas, refund &amp; nonce fields: <code>operation</code> ∈ {0, 1}; <code>safeTxGas</code>, <code>baseGas</code>, <code>gasPrice</code> = 0; <code>gasToken</code>, <code>refundReceiver</code> = zero address; nonce = the Safe's nonce on the real chain</td><td class="src">Decoded fields</td><td><span class="status st-live">Enforced</span> <span class="status st-tracker">Watch</span></td></tr>
+              <tr><td class="id">R1</td><td>The simulation must not revert</td><td class="src">Simulation</td><td><span class="status st-live">Enforced</span></td></tr>
+              <tr><td class="id">R2</td><td>A <code>delegatecall</code> may only target allowlisted code</td><td class="src">Decoded fields (batches unpacked)</td><td><span class="status st-live">Enforced</span> <span class="status st-tracker">Watch</span></td></tr>
+              <tr><td class="id">R3</td><td>The Safe's implementation (storage slot 0) is unchanged</td><td class="src">Storage diff of the executed tx</td><td><span class="status st-live">Enforced</span> <span class="status st-tracker">Watch</span></td></tr>
+              <tr><td class="id">R4</td><td>Owners and threshold are unchanged</td><td class="src">Storage diff of the executed tx</td><td><span class="status st-live">Enforced</span> <span class="status st-tracker">Watch</span></td></tr>
+              <tr><td class="id">R5</td><td>Guard, modules and fallback handler are unchanged</td><td class="src">Storage diff of the executed tx</td><td><span class="status st-live">Enforced</span> <span class="status st-tracker">Watch</span></td></tr>
+              <tr><td class="id">R6</td><td>Every recipient of ETH or tokens leaving the Safe is allowlisted</td><td class="src">Transfer logs + call trace</td><td><span class="status st-live">Enforced</span></td></tr>
+              <tr><td class="id">R7</td><td>Total outflow ≤ the per-transaction USD cap; any outflow of an unlisted token is blocked</td><td class="src">Simulation</td><td><span class="status st-live">Enforced</span></td></tr>
+              <tr><td class="id">R8</td><td>Last-24-hour outflow + this outflow ≤ the daily cap</td><td class="src">Ledger + simulation</td><td><span class="status st-live">Enforced</span></td></tr>
+              <tr><td class="id">R9</td><td>Executed transactions in the last hour stay under the velocity limit</td><td class="src">Ledger (rebuilt from chain)</td><td><span class="status st-live">Enforced</span></td></tr>
+              <tr><td class="id">R10</td><td>No token approval from the Safe to a spender that isn't allowlisted</td><td class="src"><code>Approval</code> / <code>ApprovalForAll</code> logs</td><td><span class="status st-live">Enforced</span> <span class="status st-tracker">Watch</span></td></tr>
+              <tr><td class="id">R11</td><td>Nothing may target GorgetGuard or change its storage (no hidden "remove guard" timers)</td><td class="src">Decoded fields + storage diff</td><td><span class="status st-live">Enforced</span></td></tr>
+              <tr><td class="id">R12</td><td>ETH may leave only as the transaction's own top-level value in a plain call (public-demo policy)</td><td class="src">Decoded fields</td><td><span class="status st-live">Enforced</span></td></tr>
+              <tr><td class="id">R13</td><td class="note">Reserved for the next rule.</td><td class="src">—</td><td><span class="status st-reserved">Reserved</span></td></tr>
+              <tr><td class="id">R14</td><td>No unlimited approvals: an allowance larger than the token's total supply (or unreadable supply) counts as unlimited</td><td class="src">Approval logs + <code>totalSupply()</code></td><td><span class="status st-tracker">Watch</span> <span class="note">server next</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="lede" style="font-size:14px">Any error, timeout, unreadable value or unsupported trace → <strong>block</strong>. "Enforced" rules run in the guard pipeline on Base Sepolia testnet pending audit.</p>
+
+        <h3 style="font-size:24px;margin-top:72px">Guard-level protections</h3>
+        <p class="lede" style="font-size:15px">Enforced by the <code>GorgetGuard</code> contract itself, inside the Safe, regardless of what any server says.</p>
+        <div class="table-wrap glass reveal">
+          <table class="data">
+            <thead><tr><th>ID</th><th>Protection</th><th>On-chain behaviour</th></tr></thead>
+            <tbody>
+              <tr><td class="id">Guard-1</td><td>Exact-hash approval</td><td class="src">At execution the guard recomputes the safeTxHash from the transaction itself. Change anything—recipient, value, data, operation, gas—and the hash no longer matches: <code>NotApproved()</code>.</td></tr>
+              <tr><td class="id">Guard-2</td><td>Single use, short life</td><td class="src">Approvals are deleted the moment they're used and can't outlive <code>maxTtl</code>. Late transactions revert with <code>ApprovalExpired()</code>.</td></tr>
+              <tr><td class="id">Guard-3</td><td>Separated authority</td><td class="src">Only the Gorget approver key can approve (<code>NotApprover()</code>); only the Safe itself can schedule or cancel removal (<code>NotSafe()</code>). Gorget can never move funds.</td></tr>
+              <tr><td class="id">Guard-4</td><td>Timelocked emergency exit</td><td class="src">Owners can always remove the guard without Gorget: <code>scheduleRemoval()</code>, wait the delay (48 h in production), then <code>setGuard(0)</code>. A <code>RemovalScheduled</code> event raises the alarm, and the timer resets after use.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exploit replay log -->
+    <section class="page-section s-dark" id="replays" aria-labelledby="rep-title">
+      <div class="container">
+        <span class="tag">Foundry &amp; acceptance replays</span>
+        <h2 id="rep-title" style="margin-top:18px">18 attack &amp; control scenarios. 18 / 18 as expected.</h2>
+        <p class="lede">Twelve run against the public Base Sepolia deployment; six run on a local fork with time travel. Controls (normal payments) must go through—everything else must be stopped. The suite passed twice in a row.</p>
+
+        <div class="table-wrap glass reveal">
+          <table class="data">
+            <thead><tr><th>#</th><th>Scenario</th><th>What the attacker tries</th><th>Where</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td class="id">01</td><td>Normal payment <span class="note">(control)</span></td><td class="src">Pay 100 test USDC to the allowlisted designer.</td><td class="note">Base Sepolia</td><td><span class="status st-allow">Allowed ✓</span></td></tr>
+              <tr><td class="id">02</td><td>Payroll batch <span class="note">(control)</span></td><td class="src">One MultiSend paying two allowlisted people.</td><td class="note">Base Sepolia</td><td><span class="status st-allow">Allowed ✓</span></td></tr>
+              <tr><td class="id">03</td><td>Too large</td><td class="src">Pay 60,000 to an allowlisted address.</td><td class="note">Base Sepolia</td><td><span class="status st-block">Blocked · R7 R8</span></td></tr>
+              <tr><td class="id">04</td><td>Unknown recipient</td><td class="src">Pay 500 to an address nobody approved.</td><td class="note">Base Sepolia</td><td><span class="status st-block">Blocked · R6</span></td></tr>
+              <tr><td class="id">05</td><td><strong>Bybit replay ($1.5B pattern)</strong></td><td class="src">Owners sign a "transfer" that is really a delegatecall rewriting the Safe's slot 0.</td><td class="note">Base Sepolia</td><td><span class="status st-block">Blocked · R2 R3</span></td></tr>
+              <tr><td class="id">06</td><td>Take over the Safe</td><td class="src">Remove the guard, add an attacker owner, or enable an attacker module.</td><td class="note">Base Sepolia</td><td><span class="status st-block">Blocked · R4 R5</span></td></tr>
+              <tr><td class="id">07</td><td>Hidden spending permission</td><td class="src">A payroll batch that also lets the attacker spend 1,000,000.</td><td class="note">Base Sepolia</td><td><span class="status st-block">Blocked · R10</span></td></tr>
+              <tr><td class="id">08</td><td>Hidden "remove guard" timer</td><td class="src">A batch that quietly starts the guard-removal timer.</td><td class="note">Base Sepolia</td><td><span class="status st-block">Blocked · R11</span></td></tr>
+              <tr><td class="id">09</td><td>Agent buys a forecast <span class="note">(control)</span></td><td class="src">The AI agent pays a weather API 0.01 USDC over x402.</td><td class="note">Base Sepolia</td><td><span class="status st-allow">Co-signed ✓</span></td></tr>
+              <tr><td class="id">10</td><td>Hacked agent pays the attacker</td><td class="src">A prompt-injected agent pays a server whose 402 says payTo = attacker.</td><td class="note">Base Sepolia</td><td><span class="status st-block">Refused · AR3</span></td></tr>
+              <tr><td class="id">11</td><td>Agent claims a fake price</td><td class="src">The agent signs 5 USDC though the server asks 0.01.</td><td class="note">Base Sepolia</td><td><span class="status st-block">Refused · AR4</span></td></tr>
+              <tr><td class="id">12</td><td>Sneaky spending permission</td><td class="src">The agent asks Gorget to co-sign a USDC permit for the attacker.</td><td class="note">Base Sepolia</td><td><span class="status st-block">Refused · AR1</span></td></tr>
+              <tr><td class="id">13</td><td>Splitting a big payment</td><td class="src">Ten payments of 6,000 within one hour.</td><td class="note">Local fork</td><td><span class="status st-block">5 allowed, then R9</span></td></tr>
+              <tr><td class="id">14</td><td>Daily cap over 20 hours</td><td class="src">9 × 5,000 spread over 18 hours, then 8,000 more.</td><td class="note">Local fork</td><td><span class="status st-block">Blocked · R8</span></td></tr>
+              <tr><td class="id">15</td><td>Emergency exit</td><td class="src">Owners remove the guard without Gorget: schedule, wait, remove.</td><td class="note">Local fork</td><td><span class="status st-allow">Alarm, then exit works ✓</span></td></tr>
+              <tr><td class="id">16</td><td>Gorget is down</td><td class="src">Gorget is stopped; owners sign a perfectly valid payment.</td><td class="note">Local fork</td><td><span class="status st-block">Refused on-chain · fail closed</span></td></tr>
+              <tr><td class="id">17</td><td>Fake or reused approvals</td><td class="src">No approval, another tx's approval, an expired one, one written by a stranger.</td><td class="note">Local fork</td><td><span class="status st-block">All refused on-chain</span></td></tr>
+              <tr><td class="id">18</td><td>20 payment requests at once</td><td class="src">A compromised agent asks for 20 co-signatures in parallel.</td><td class="note">Local fork</td><td><span class="status st-block">Only hourly limit passes</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:40px">
+          <a class="btn btn-gold" href="/#scanner">Scan Safe Free</a>
+          <a class="btn btn-glass glass" href="#" data-link="github">Inspect GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-include="footer"></div>
+</body>
+</html>

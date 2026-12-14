@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live Safe Tracker — Gorget</title>
+  <meta name="description" content="A live, read-only scan of every Safe transaction on Base and Ethereum, and the risks Gorget's rules flag in them.">
+  <meta name="theme-color" content="#161821">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  <script src="/js/config.js"></script>
+  <script src="/js/site.js" defer></script>
+  <script src="/js/tracker.js" defer></script>
+</head>
+<body>
+  <a class="sr-only" href="#main">Skip to content</a>
+  <div data-include="header" style="height:64px;background:#161821"></div>
+
+  <main id="main">
+    <section class="page-hero s-dark">
+      <div class="container">
+        <span class="tag">Incident Tracker · Live Safe tracker</span>
+        <h1>Real Safe transactions. Real risks. Logged in public.</h1>
+        <p class="sub">Every transaction executed by a real Safe on Base and Ethereum is checked read-only against the same rules the Gorget firewall enforces before execution. A flagged transaction is one Gorget would have blocked or held for approval.</p>
+      </div>
+    </section>
+    <hr class="hairline">
+
+    <section class="page-section s-dark" style="padding-top:56px">
+      <div class="container" id="trk" aria-live="polite">
+        <div class="trk-status"><span class="badge badge-loading">LOADING</span><span>Contacting the live tracker…</span></div>
+      </div>
+    </section>
+  </main>
+
+  <div data-include="footer"></div>
+</body>
+</html>

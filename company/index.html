@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Company — Gorget</title>
+  <meta name="description" content="$17 billion stolen in a single year. Because execution still runs on blind trust. Gorget's mission, commitments and security ethos.">
+  <meta name="theme-color" content="#161821">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  <script src="/js/config.js"></script>
+  <script src="/js/site.js" defer></script>
+</head>
+<body>
+  <a class="sr-only" href="#main">Skip to content</a>
+  <div data-include="header" style="height:64px;background:#161821"></div>
+
+  <main id="main">
+    <section class="page-hero s-dark">
+      <div class="container">
+        <span class="tag">Company · Zero-face manifesto</span>
+        <h1>$17 billion stolen in a single year. Because execution still runs on blind trust.</h1>
+      </div>
+    </section>
+    <hr class="hairline">
+
+    <section class="page-section s-light" aria-label="Manifesto">
+      <div class="container">
+        <div class="big-figure reveal">$17B</div>
+        <p class="mono reveal" style="text-align:center;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--slate-dark);margin-top:14px">Crypto theft in 2025 · Source: Chainalysis</p>
+
+        <div class="manifesto reveal" style="margin-top:64px">
+          <p>Most of that money didn't leave through broken cryptography. It left through <strong>transactions that real people approved</strong>—because the screen in front of them said something different from what the blockchain was about to do.</p>
+          <p>That's the execution gap: the space between what a team <em>intends</em> and what a transaction <em>executes</em>. Wallet interfaces can be spoofed. Payment tools can be compromised. Warning popups can be hidden or clicked past in a rush. None of that changes what runs on-chain.</p>
+          <p>Gorget closes that gap with <strong>independent verification at the moment of execution</strong>. We simulate the real transaction, compare it with what was actually approved, and enforce the answer inside the wallet itself.</p>
+          <p>We're starting with <strong>Safe treasuries</strong>—where the largest pools of on-chain capital sit today—and expanding next to <strong>autonomous AI agents</strong>, which will move money faster than any human can review it. Across all of on-chain finance, the principle is the same: nothing should execute on blind trust.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section s-light" aria-labelledby="commit-title" style="padding-top:0">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 id="commit-title">Three commitments.</h2>
+          <p class="sub">Written into the architecture, not just the marketing.</p>
+        </div>
+        <div class="commit-grid">
+          <article class="commit glass reveal">
+            <span class="n">01</span>
+            <h3>Non-Custodial Forever</h3>
+            <p>Gorget never holds your funds, never asks for your keys, and has no authority to move a single token. Our only on-chain power is to say "not this transaction."</p>
+          </article>
+          <article class="commit glass reveal">
+            <span class="n">02</span>
+            <h3>Fail-Closed by Default</h3>
+            <p>If a check errors, times out, or can't read a value, the transaction pauses. Unverified never means approved—and Safe owners always keep a timelocked exit.</p>
+          </article>
+          <article class="commit glass reveal">
+            <span class="n">03</span>
+            <h3>Open-Source &amp; Verifiable</h3>
+            <p>The guard contract, the rule engine and the exploit tests are public. You shouldn't have to trust us—you should be able to check us.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section s-dark" aria-labelledby="team-title">
+      <div class="container">
+        <div class="team-card glass reveal">
+          <span class="tag">The team</span>
+          <h2 id="team-title" style="font-size:clamp(28px,3.2vw,36px);margin-top:20px">No faces. Just verifiable code.</h2>
+          <p>We're a small engineering team focused on Safe internals, EVM simulation and smart-contract security. We'd rather you judge us by our rule engine and our test logs than by our headshots.</p>
+          <p>Found a vulnerability or want to talk security? Reach us at <a class="mono" href="mailto:security@gorget.xyz" data-security-email>security@gorget.xyz</a>.</p>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:30px">
+            <a class="btn btn-gold" href="/#scanner">Scan Safe Free</a>
+            <a class="btn btn-glass glass" href="#" data-link="github">Inspect GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-include="footer"></div>
+</body>
+</html>

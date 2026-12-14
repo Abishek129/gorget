@@ -1,0 +1,10 @@
+# Secrets and local environment (TRACKER_FEED_TOKEN lives only in Vercel's environment variables)
+.env
+.env.*
+# Vercel CLI local state
+.vercel/
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+node_modules/

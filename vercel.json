@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/tracker", "destination": "/incidents/" },
+    { "source": "/tracker/", "destination": "/incidents/" }
+  ]
+}

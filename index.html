@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gorget — Profoundly safer treasury execution</title>
+  <meta name="description" content="Paste any Safe address to check for hidden drain risks, blind-signing exposure, and rogue approvals before a single dollar moves. 100% read-only.">
+  <meta name="theme-color" content="#161821">
+  <meta property="og:title" content="Gorget — Profoundly safer treasury execution">
+  <meta property="og:description" content="Pre-execution firewall & intent verifier for Safe treasuries.">
+  <meta property="og:image" content="/img/intent-vs-execution.jpg">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  <script src="/js/config.js"></script>
+  <script src="/js/safe-official.js"></script>
+  <script src="/js/site.js" defer></script>
+  <script type="module" src="/js/scanner.js"></script>
+</head>
+<body>
+  <a class="sr-only" href="#main">Skip to content</a>
+  <div data-include="header" style="height:64px;background:#161821"></div>
+
+  <main id="main">
+
+    <!-- ================= SECTION 1 · Deep Obsidian ================= -->
+    <section class="hero s-dark" id="scanner" aria-labelledby="hero-title">
+      <div class="container">
+        <h1 id="hero-title">Profoundly <em>safer</em> treasury execution.</h1>
+        <p class="sub">Paste any Safe address to check for hidden drain risks, blind-signing exposure, and rogue approvals before a single dollar moves.</p>
+
+        <form class="scan-form" id="scan-form" autocomplete="off" novalidate>
+          <label class="sr-only" for="scan-input">Safe address</label>
+          <div class="scan-input-wrap glass">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input class="scan-input" id="scan-input" name="safe" type="text" inputmode="text" spellcheck="false" placeholder="Paste Safe or 0x address (Ethereum or Base)...">
+          </div>
+          <div class="scan-actions">
+            <button class="btn btn-gold" id="scan-btn" type="submit">Scan Safe</button>
+            <button class="btn btn-glass glass" type="button" data-demo="bybit">Try Bybit Hack Demo</button>
+          </div>
+          <p class="trust-note">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span><strong>100% Read-only scan.</strong> No wallet connection, no signatures, and no permissions required.</span>
+          </p>
+          <p class="scan-error" id="scan-error" role="alert"></p>
+        </form>
+
+        <div class="scan-results" id="scan-results" aria-live="polite"></div>
+
+        <a class="live-monitor" href="/tracker" data-tracker-mode="loading">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span data-mode-label>Live monitor</span><span class="sep">·</span>
+          <span><span data-stat="usdScanned">…</span> moving volume scanned</span><span class="sep">·</span>
+          <span><span data-stat="flaggedTxs">…</span> risks flagged</span>
+        </a>
+        <p class="status-line">Gorget is an independent pre-execution security layer, not a custodian. Watch Mode is live on mainnet; on-chain enforcement runs on Base Sepolia testnet.</p>
+      </div>
+    </section>
+
+    <hr class="hairline">
+
+    <!-- ================= SECTION 2 · Deep Obsidian ================= -->
+    <section class="section s-dark" id="product" aria-labelledby="s2-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 id="s2-title">Every transaction checked.<br>Before a single dollar moves.</h2>
+          <p class="sub"><strong style="color:var(--ivory);font-weight:600">Pre-execution firewall &amp; intent verifier.</strong> Simulate every Safe transaction on a private copy of the blockchain, verify payouts against what your team actually approved, and block hidden drains before signers click approve.</p>
+        </div>
+
+        <div class="tabs reveal" role="tablist" aria-label="Gorget capabilities">
+          <button class="tab glass" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true" tabindex="0"><span class="ix">01</span>Instant Safe Scanner</button>
+          <button class="tab glass" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1"><span class="ix">02</span>Intent vs. Execution</button>
+          <button class="tab glass" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1"><span class="ix">03</span>On-Chain Guard</button>
+          <button class="tab glass" role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false" tabindex="-1"><span class="ix">04</span>AI Agent Wallets <span class="tag tag-soon">Coming soon</span></button>
+        </div>
+
+        <!-- Panel 1 -->
+        <div class="preview glass tab-panel reveal" role="tabpanel" id="panel-1" aria-labelledby="tab-1">
+          <div class="preview-visual" aria-hidden="true">
+            <div class="mini">
+              <div class="mini-head"><span>Execution Audit Trail</span><span class="pill pill-gold">100% Verified</span></div>
+              <div class="mini-row"><span class="l">Invoice #INV-408 · Acme Cloud<small>to 0x4B2a…819C</small></span><span class="r">−$10,000.00 USDC · <span class="c-green">Matched</span></span></div>
+              <div class="mini-row"><span class="l">Safe Implementation (Slot 0)</span><span class="r c-gold">Unchanged · Hash Verified</span></div>
+              <div class="mini-row"><span class="l">Owners &amp; threshold</span><span class="r c-gold">Unchanged · 2 of 3</span></div>
+              <div class="mini-row"><span class="l c-slate">Token Allowance Diff</span><span class="r c-slate">0 Unlimited Approvals</span></div>
+            </div>
+          </div>
+          <div class="preview-copy">
+            <span class="k">01 · Instant Safe Scanner</span>
+            <h3>Total execution visibility</h3>
+            <p>Gorget looks past spoofed wallet interfaces to expose every real token transfer, approval, and storage change before you sign—so your team never blind-signs a transaction again.</p>
+            <a class="link-gold" href="#scanner" data-demo="bybit">Launch Live Demo →</a>
+          </div>
+        </div>
+
+        <!-- Panel 2 -->
+        <div class="preview glass tab-panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden>
+          <div class="preview-visual" aria-hidden="true">
+            <div class="mini">
+              <div class="mini-head"><span>Intent vs. Execution</span><span class="pill pill-red">Mismatch</span></div>
+              <div class="mini-row"><span class="l">Approved invoice<small>#INV-408 · Acme Cloud</small></span><span class="r">$10,000.00 USDC</span></div>
+              <div class="mini-row"><span class="l">Simulated transfer<small>queued Safe tx #19</small></span><span class="r c-red">$12,500.00 USDC<br><small>+$2,500 variance</small></span></div>
+              <div class="mini-row"><span class="l">Contract action</span><span class="r c-red">Delegatecall → Unknown (Slot 0)</span></div>
+              <div class="mini-row"><span class="l">Decision</span><span class="pill pill-red">✕ Blocked on-chain</span></div>
+            </div>
+          </div>
+          <div class="preview-copy">
+            <span class="k">02 · Intent vs. Execution</span>
+            <h3>Payouts matched to the exact cent</h3>
+            <p>Gorget simulates each queued transaction on a private fork and compares every outgoing transfer with what your team approved—recipient, token, and amount. If a payroll tool inflates a payout or a hidden call rides along, it never gets approval.</p>
+            <a class="link-gold" href="#intent">See intent enforcement →</a>
+          </div>
+        </div>
+
+        <!-- Panel 3 -->
+        <div class="preview glass tab-panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3" hidden>
+          <div class="preview-visual" aria-hidden="true">
+            <div class="mini">
+              <div class="mini-head"><span>GorgetGuard · checkTransaction()</span><span class="pill pill-slate">Base Sepolia</span></div>
+              <div class="mini-row"><span class="l">safeTxHash<small>0x8f2c…a91e</small></span><span class="r c-gold">Approved · single-use</span></div>
+              <div class="mini-row"><span class="l">Approval expiry</span><span class="r">47s remaining</span></div>
+              <div class="mini-row"><span class="l">Outcome</span><span class="pill pill-green">✓ Executed</span></div>
+              <div class="mini-row"><span class="l c-slate">Unapproved tx<small>no Gorget approval</small></span><span class="r c-red">NotApproved() · Reverted</span></div>
+            </div>
+          </div>
+          <div class="preview-copy">
+            <span class="k">03 · On-Chain Guard</span>
+            <h3>Rules nobody can click past</h3>
+            <p>GorgetGuard sits inside your Safe. A transaction only executes if Gorget approved its exact hash moments earlier—single use, short expiry. No approval, no execution, even if every signer clicks confirm. Owners always keep a timelocked exit.</p>
+            <a class="link-gold" href="/architecture/">Explore the Architecture →</a>
+          </div>
+        </div>
+
+        <!-- Panel 4 -->
+        <div class="preview glass tab-panel" role="tabpanel" id="panel-4" aria-labelledby="tab-4" hidden>
+          <div class="preview-visual" aria-hidden="true">
+            <div class="mini">
+              <div class="mini-head"><span>Agent Budget · x402</span><span class="pill pill-slate">Phase 2</span></div>
+              <div class="mini-row" style="display:block"><span class="l">Daily spend limit<small>$65.00 of $100.00</small></span><div class="meter"><i></i></div></div>
+              <div class="mini-row"><span class="l">Weather API<small>x402 · $0.01</small></span><span class="pill pill-green">Co-signed</span></div>
+              <div class="mini-row"><span class="l">payTo 0xA77a…c0de<small>prompt-injected · $2,000</small></span><span class="pill pill-red">Blocked</span></div>
+            </div>
+          </div>
+          <div class="preview-copy">
+            <span class="k">04 · AI Agent Wallets · Coming soon</span>
+            <h3>AI agents can be talked into anything. Their wallet can't.</h3>
+            <p>When you deploy autonomous agents over x402, Gorget enforces hard spending caps outside the agent's reach—blocking prompt-injected overspends before a cent leaves.</p>
+            <a class="link-gold" href="#agents">Read about agent guardrails →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SECTION 3 · Warm Ivory ================= -->
+    <section class="section s-light" id="intent" aria-labelledby="s3-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 id="s3-title">Every payout verified against what you actually approved.</h2>
+          <p class="sub">Gorget compares your approved invoice against the real blockchain simulation and blocks anything that doesn't match to the exact cent.</p>
+        </div>
+
+        <figure class="centerpiece glass reveal" style="margin-bottom:0">
+          <img src="/img/intent-vs-execution.jpg" width="1200" height="896" loading="lazy" alt="Approved Commercial Intent card for invoice #INV-408, $10,000.00 USDC to Acme Cloud Infrastructure, above an Intercepted Wallet Execution card showing $12,500.00 USDC (+$2,500 variance) and a delegatecall to an unknown implementation — blocked on-chain.">
+        </figure>
+        <div class="caption reveal">
+          <h3>Intent vs. execution enforcement</h3>
+          <p>Whether a payroll tool inflates an invoice by $2,500 or a compromised wallet hides a <code>delegatecall</code> hijack, Gorget refuses to execute the transaction on-chain.</p>
+        </div>
+
+        <div class="split">
+          <article class="work-card glass reveal">
+            <img src="/img/vulnerability-report.jpg" width="1200" height="896" loading="lazy" alt="Vulnerability report with a red alert row and an action popup offering two choices.">
+            <h3>Spot hidden risks in plain English</h3>
+            <p>No raw hex data or confusing code. Gorget flags dangerous token approvals, active modules, and blind-signing gaps in plain words—and pings your team on Telegram before anyone signs.</p>
+          </article>
+          <article class="work-card glass reveal">
+            <img src="/img/rule-toggles.jpg" width="1200" height="896" loading="lazy" alt="Rule settings panel with three green toggles switched on and one dark locked toggle.">
+            <h3>Enforce hard rules without the runaround</h3>
+            <p>Turn on free Watch Mode alerts in seconds, or lock down your treasury with non-bypassable spending caps, allowlists, and fail-closed on-chain rules that nobody can click past.</p>
+          </article>
+        </div>
+
+        <p class="bridge reveal">Want to inspect all 15 deterministic rules and our Rust + Solidity engine? <a class="btn btn-glass glass btn-sm" href="/architecture/">Explore the Architecture →</a></p>
+      </div>
+    </section>
+
+    <!-- ================= SECTION 4 · Warm Ivory ================= -->
+    <section class="section s-light" id="onboarding" aria-labelledby="s4-title" style="padding-top:0">
+      <div class="container">
+        <hr class="hairline" style="margin-bottom:clamp(88px,11vw,140px)">
+
+        <!-- Part A -->
+        <div class="section-head reveal">
+          <h2 id="s4-title">Start watching in 10 seconds.<br>Keep full control forever.</h2>
+        </div>
+        <div class="onboard">
+          <figure class="orbit-card glass reveal" style="margin:0">
+            <img src="/img/orbital-ring.jpg" width="896" height="1113" loading="lazy" alt="A pearl sphere circled by a frosted ring with a small gold satellite orbiting outside it.">
+            <figcaption><strong>Independent orbit, zero custody</strong> — Gorget monitors and verifies every transaction from outside your wallet—and Safe owners always retain a timelocked on-chain exit.</figcaption>
+          </figure>
+          <ol class="steps">
+            <li class="step glass is-active reveal">
+              <h3>Paste your Safe address in 10 seconds</h3>
+              <p>No wallet connection, no contract changes, and zero paperwork. See exposed modules and open token approvals immediately.</p>
+            </li>
+            <li class="step glass reveal">
+              <h3>Get instant Telegram alerts for free</h3>
+              <p>Receive plain-English warnings on Telegram the moment a risky transaction enters your Safe queue—before signers click approve.</p>
+            </li>
+            <li class="step glass reveal">
+              <h3>Upgrade to on-chain blocking when ready</h3>
+              <p>Lock down your treasury with our non-bypassable Safe Guard—plus upcoming support for autonomous <strong>x402 AI agent wallets</strong> <span class="tag tag-soon">Coming soon</span></p>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Part B -->
+        <div class="agent glass reveal" id="agents">
+          <div>
+            <span class="tag">Coming soon · Phase 2</span>
+            <h2>AI agents can be talked into anything. Their wallet can't.</h2>
+            <p>When you deploy autonomous agents over x402, Gorget enforces hard spending caps outside the agent's reach—blocking prompt-injected overspends before a cent leaves.</p>
+          </div>
+          <img src="/img/agent-budget-meter.jpg" width="928" height="1152" loading="lazy" alt="Approved Agent Budget Meter: a gold spend-limit bar at 65% and a rejected overspend row marked Blocked.">
+        </div>
+
+        <!-- Part C -->
+        <div class="section-head pillars-head reveal">
+          <h2>Built for total trust. Zero blind spots.</h2>
+          <p class="sub">You shouldn't have to trust a wallet screen or hope a payment tool wasn't hacked. Gorget verifies every transaction independently before money leaves your account.</p>
+        </div>
+        <div class="pillars">
+          <article class="pillar glass reveal">
+            <div class="art"><img src="/img/gold-cube-shield.jpg" width="928" height="1152" loading="lazy" alt="A gold cube on a glass beam facing a steel shield wall."></div>
+            <h3>Matches your real invoice</h3>
+            <p>Scam scanners only check if an address looks shady. Gorget checks that the exact recipient and dollar amount match what your team actually approved—blocking tampered payouts to the cent.</p>
+          </article>
+          <article class="pillar glass reveal">
+            <div class="art"><img src="/img/gold-keys-lock.jpg" width="928" height="1152" loading="lazy" alt="A card with three gold keys, each checked green, above a dark unlock bar."></div>
+            <h3>Stops automatically if unsure</h3>
+            <p>If a transaction looks strange, hides extra code, or anything goes offline, Gorget blocks it automatically. Nothing ever moves unless every single safety check passes.</p>
+          </article>
+          <article class="pillar glass reveal">
+            <div class="art" style="background:#161821"><img src="/img/search-to-bell.jpg" width="928" height="1152" loading="lazy" alt="A search bar connected by a thin line to a glowing gold notification card with a bell icon."></div>
+            <h3>Start free with zero permissions</h3>
+            <p>We never hold your funds or ask for wallet access. Paste your public Safe address to get instant Telegram warnings for free—and turn on on-chain blocking only when you are ready.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SECTION 5 · Deep Obsidian ================= -->
+    <section class="section s-dark" id="enforce" aria-labelledby="s5-title">
+      <div class="container">
+        <!-- Part A -->
+        <h2 class="statement reveal" id="s5-title">You’re creating something to stand the test of time. So are we.</h2>
+        <div class="stats reveal">
+          <div class="stat"><div class="num" data-stat="usdScanned" data-count>…</div><div class="lbl">Moving Safe volume scanned<br>(last 7 days, live tracker)</div></div>
+          <div class="stat"><div class="num">15</div><div class="lbl">Deterministic rules<br>checked per tx</div></div>
+          <div class="stat"><div class="num">18 / 18</div><div class="lbl">Exploit scenarios<br>blocked in tests</div></div>
+          <div class="stat"><div class="num">0</div><div class="lbl">Wallet permissions<br>needed to start</div></div>
+        </div>
+
+        <!-- Part B -->
+        <div class="section-head enforce-head reveal">
+          <h2>No standard warnings anymore.<br>Gorget enforces on-chain.</h2>
+        </div>
+        <div class="enforce">
+          <article class="card glass reveal">
+            <div class="art"><img src="/img/enforced-bars.jpg" width="928" height="1152" loading="lazy" alt="Four dim panels above one glowing ivory bar with a locked bead in the centre."></div>
+            <h3>100% enforced, zero guesswork</h3>
+            <p>Browser popups can be hidden by malware or clicked past in a rush. Gorget sits inside your Safe and physically blocks any transaction that breaks your rules.</p>
+          </article>
+          <article class="card glass reveal">
+            <div class="art"><img src="/img/verification-rings.jpg" width="928" height="1152" loading="lazy" alt="Two interlocking translucent rings with one glowing gold ring at their centre."></div>
+            <h3>Independent verification you can trust</h3>
+            <p>Every rule is open-source on GitHub, tested against real billion-dollar exploits, and built so nobody—not even Gorget—can ever touch your funds.</p>
+          </article>
+          <article class="card glass reveal">
+            <div class="art"><img src="/img/screens-lie.jpg" width="928" height="1152" loading="lazy" alt="A glowing panel labelled 100% Enforced, Gorget, above a dim horizon labelled 0% Blocked, warning-only tools."></div>
+            <h3>Protection that holds when screens lie</h3>
+            <p>Even if your payment tool or wallet screen is compromised by hackers, Gorget stops unauthorized transfers cold—while Safe owners always keep a timelocked exit.</p>
+          </article>
+        </div>
+
+        <!-- Part C -->
+        <div class="faq reveal">
+          <h2>Honest answers.</h2>
+          <details>
+            <summary>Is Gorget live on mainnet right now? <span class="plus" aria-hidden="true">+</span></summary>
+            <div class="answer"><strong>Watch Mode &amp; our Public Incident Tracker</strong> are live on Ethereum and Base mainnet today (100% read-only, zero wallet permissions). <strong>On-Chain Guard Enforcement</strong> is live on Base Sepolia testnet while we complete our mainnet audit.</div>
+          </details>
+          <details>
+            <summary>What happens if Gorget's servers go down? <span class="plus" aria-hidden="true">+</span></summary>
+            <div class="answer">Gorget fails closed—meaning unverified transactions pause instead of slipping through unchecked. Safe owners can always remove the guard using the built-in timelocked exit.</div>
+          </details>
+          <details>
+            <summary>Do I need to connect my wallet or move my funds? <span class="plus" aria-hidden="true">+</span></summary>
+            <div class="answer">Never. Your funds stay inside your existing Safe{Wallet}. For Watch Mode, you only paste your public Safe address—we never ask for signatures or permissions.</div>
+          </details>
+        </div>
+
+        <!-- Part D -->
+        <div class="closing">
+          <div class="reveal">
+            <h2>Treasury security — built from the ground up.</h2>
+            <div class="btns">
+              <a class="btn btn-gold" href="#scanner" data-focus-scan>Scan Safe Free</a>
+              <a class="btn btn-glass glass" href="#" data-link="github">Inspect GitHub</a>
+            </div>
+          </div>
+          <aside class="watch-card glass reveal">
+            <span class="tag">Gorget Watch Mode</span>
+            <div class="price">$0<small> / month</small></div>
+            <p>Monitor any Safe treasury with instant Telegram alerts and pre-execution risk checks—no wallet permissions required.</p>
+            <a class="link-gold" href="#scanner" data-demo="bybit">Explore live demo →</a>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-include="footer"></div>
+</body>
+</html>
