@@ -67,7 +67,7 @@
       <div class="container">
         <div class="section-head reveal">
           <h2 id="s2-title">Every transaction checked.<br>Before a single dollar moves.</h2>
-          <p class="sub"><strong style="color:var(--ivory);font-weight:600">Pre-execution firewall &amp; intent verifier.</strong> Simulate every Safe transaction on a private copy of the blockchain, verify payouts against what your team actually approved, and block hidden drains before signers click approve.</p>
+          <p class="sub"><strong style="color:var(--ivory);font-weight:600">Pre-execution firewall &amp; intent verifier.</strong> Simulate every Safe transaction on a throwaway copy of the chain, optionally verify payouts against what your team actually approved (coming to the public demo), and block hidden drains before signers click approve.</p>
         </div>
 
         <div class="tabs reveal" role="tablist" aria-label="Gorget capabilities">
@@ -110,7 +110,8 @@
           <div class="preview-copy">
             <span class="k">02 · Intent vs. Execution</span>
             <h3>Payouts matched to the exact cent</h3>
-            <p>Gorget simulates each queued transaction on a private fork and compares every outgoing transfer with what your team approved—recipient, token, and amount. If a payroll tool inflates a payout or a hidden call rides along, it never gets approval.</p>
+            <p>Gorget simulates each queued transaction on a throwaway copy of the chain. With intent matching on, every outgoing transfer is compared with what your team approved—recipient, token, and amount. If a payroll tool inflates a payout or a hidden call rides along, it never gets approval.</p>
+            <p style="font-size:13px;color:var(--slate)">Optional; built and tested, coming to the public demo.</p>
             <a class="link-gold" href="#intent">See intent enforcement →</a>
           </div>
         </div>
@@ -159,7 +160,7 @@
       <div class="container">
         <div class="section-head reveal">
           <h2 id="s3-title">Every payout verified against what you actually approved.</h2>
-          <p class="sub">Gorget compares your approved invoice against the real blockchain simulation and blocks anything that doesn't match to the exact cent.</p>
+          <p class="sub">With intent matching on, Gorget compares your approved invoice against the real blockchain simulation and blocks anything that doesn't match to the exact cent. Optional; coming to the public demo.</p>
         </div>
 
         <figure class="centerpiece glass reveal" style="margin-bottom:0">
@@ -236,7 +237,7 @@
           <article class="pillar glass reveal">
             <div class="art"><img src="/img/gold-cube-shield.jpg" width="928" height="1152" loading="lazy" alt="A gold cube on a glass beam facing a steel shield wall."></div>
             <h3>Matches your real invoice</h3>
-            <p>Scam scanners only check if an address looks shady. Gorget checks that the exact recipient and dollar amount match what your team actually approved—blocking tampered payouts to the cent.</p>
+            <p>Scam scanners only check if an address looks shady. With intent matching on, Gorget checks that the exact recipient and dollar amount match what your team actually approved—blocking tampered payouts to the cent. Optional; coming to the public demo.</p>
           </article>
           <article class="pillar glass reveal">
             <div class="art"><img src="/img/gold-keys-lock.jpg" width="928" height="1152" loading="lazy" alt="A card with three gold keys, each checked green, above a dark unlock bar."></div>
